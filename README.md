@@ -1,3 +1,7 @@
+This app was created with Codex under the direction of Blakkguard.
+
+This credit applies to the builder in this repository.
+
 # Aseprite Linux Builder
 
 Aseprite is a professional pixel art and animation tool. You can purchase it directly from the website for $19.99. This allows the develpers to continue to support Aseprite and continue to add new features. It comes with a Steam key.
@@ -8,51 +12,31 @@ Aseprite is a professional pixel art and animation tool. You can purchase it dir
 
 These scripts let you build Aseprite from source on Linux for personal use, which is permitted under the Aseprite license. If you find it useful, please consider purchasing it to support the developers who made it.
 
-On Linux, Aseprite can be built inside of a clean Ubuntu 24.04 podman container, then moved to your system. Your system is only written to at the final install step. The clean up script adds a .desktop file and Aseprite is fully intregrated.
+Build Aseprite in a Podman container and run it from the build directory or install it system-wide. The build image uses Ubuntu 24.04 to provide consistent compiler and library versions across Linux hosts.
 
 ---
 
-## Quick Start
+## Quick start
 
-You need `git`. That's it.
+Install Git and Podman for your Linux system. From the checkout, build and start Aseprite:
 
 ```bash
 git clone https://github.com/blakkguard/aseprite-linux-builder.git
 cd aseprite-linux-builder
-chmod +x *.sh
-./install.sh
+bash ./podman_build.sh
+./aseprite-install/bin/aseprite
 ```
 
-`install.sh` asks for your password once upfront, detects your distro, installs Podman if needed, builds Aseprite inside a clean Ubuntu 24.04 container, and installs it to `/usr/local`. When it finishes, press the super key and launch Aseprite.
+For a system-wide install, run `sudo bash ./move.sh` after building. This installs Aseprite under `/usr/local` and adds it to the application menu. The optional `bash ./install.sh` wrapper runs the build and system-wide install together. If Podman is missing, it attempts to install it using a package manager it recognizes.
 
 ### How It Works
 
 ```
-install.sh        → caches sudo, installs Podman (detects dnf/pacman/apt/zypper)
+install.sh        → optional wrapper for the build and system-wide install
   podman_build.sh → spins up a clean Ubuntu 24.04 container
     apt_deps.sh   → inside container: installs build tools, compiles libjpeg-turbo
     build.sh      → inside container: downloads Skia, clones and compiles Aseprite
   move.sh         → copies to /usr/local, creates app menu entry, cleans up
-```
-
-### Build in Place
-
-To build and run without installing system-wide:
-
-```bash
-./podman_build.sh
-```
-
-Aseprite stages at `./aseprite-install`. Run it directly from there:
-
-```bash
-./aseprite-install/bin/aseprite
-```
-
-When you're ready to install system-wide:
-
-```bash
-sudo ./move.sh
 ```
 
 ### Scripts
@@ -82,6 +66,6 @@ Aseprite uses Skia as its rendering backend — the same graphics library that p
 
 The second problem is libjpeg-turbo. Distros ship different versions, and Aseprite is particular about which one it links against. The solution is to build a known-good version inside the container before the Aseprite build starts.
 
-The third problem is that every distro is different. The same build that works on Fedora fails on Arch because a package has a different name, or a library lives in a different path.
+Package names and library paths also vary between Linux distributions.
 
 The Podman container solves all three on Linux — the build always happens inside a clean Ubuntu 24.04 environment regardless of what you're running on the host. On Windows, VS Build Tools 2022 provides the same known environment natively, so a container isn't needed.
